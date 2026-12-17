@@ -1,57 +1,60 @@
-# Polytropic pour Home Assistant
+<p align="center">
+  <img src="custom_components/polytropic/brand/icon.png" width="88" alt="Polytropic Polyconnect">
+</p>
 
-Intégration communautaire non officielle • Polyconnect v1 • **0.3.0 alpha**
+<h1 align="center">Polytropic · Home Assistant</h1>
 
-Sur la version 0.1.0, détection de la PAC et création des capteurs et commandes vérifiées sous Home Assistant 2026.12.2. Les mesures en ligne et le pilotage restent à valider.
-Internet requis. Une seule clé pour toutes les PAC sélectionnées.
+<p align="center">
+  <a href="https://github.com/samothb74/ha-polytropic/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/samothb74/ha-polytropic?style=flat-square&color=007e84"></a>
+  <a href="https://github.com/samothb74/ha-polytropic/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/samothb74/ha-polytropic?style=flat-square&color=216793"></a>
+  <a href="https://github.com/samothb74/ha-polytropic/issues"><img alt="Open issues" src="https://img.shields.io/github/issues/samothb74/ha-polytropic?style=flat-square"></a>
+  <img alt="HACS custom repository" src="https://img.shields.io/badge/HACS-Custom-ef9421?style=flat-square">
+  <img alt="Alpha" src="https://img.shields.io/badge/Status-Alpha-8256aa?style=flat-square">
+</p>
 
-## Nouveautés de la version 0.3.0
+**[Français](#français) · [English](#english)** &nbsp; · &nbsp; [Tableau de bord PAC](#tableau-de-bord-pac) · [Dashboard](#dashboard)
 
-- Deux variantes du tableau de bord, native et Premium. Bannière horodatée, jauges, écart de température entrée/sortie lorsque le débit est détecté, historique local sur 24 h, 7 ou 14 jours dans la variante Premium.
-- **Hivernage facultatif** dans Paramètres → Appareils et services → Polytropic Polyconnect → Configurer. Ce réglage concerne toutes les PAC de la clé. Il bloque les commandes de l’intégration et réduit la lecture groupée à une fois par heure (24 par jour hors découverte et redémarrages). Il ne coupe pas physiquement la PAC. Désactiver au printemps. Une déconnexion seule ne change pas la fréquence.
-- Alertes visuelles pour les alarmes actives et les 30 derniers jours de validité de la clé. Les deux capteurs de problème peuvent déclencher vos automatisations. Aucun message externe automatique.
-- Libellés des entités en français et en anglais. Le tableau est généré selon la langue du serveur Home Assistant, avec le français par défaut.
+Surveillez et pilotez vos pompes à chaleur de piscine Polytropic depuis Home Assistant.  
+Monitor and control your Polytropic pool heat pumps from Home Assistant.
 
-## Fonctions de base
+| 1 · Installer via HACS / Install via HACS | 2 · Après redémarrage / After restart |
+| :---: | :---: |
+| [![Ouvrir le dépôt dans HACS / Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=samothb74&repository=ha-polytropic&category=integration) | [![Ajouter Polytropic / Add Polytropic](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=polytropic) |
 
-- Tableau de bord PAC généré à partir des identifiants de votre installation.
-- Thermostat natif avec température d’entrée d’eau, consigne et modes selon le modèle. Choisir un mode sur le thermostat démarre la PAC. Le sélecteur de mode séparé permet de préparer le prochain démarrage.
-- Dernières températures et consigne mémorisées séparément, date de mesure, connexion et fraîcheur des données.
-- Quota de lecture et expiration de la clé actualisés toutes les 30 minutes en saison, toutes les heures en hivernage et après une commande confirmée.
-- Pilotage modifiable dans les options de l’intégration. L’option ne change pas les droits de la clé.
+## Français
 
-**Mise à jour depuis la 0.1.0 ou 0.2.0** — Mettre à jour dans HACS puis redémarrer Home Assistant. Conserver la configuration existante. Passer ensuite au [tableau de bord PAC](#tableau-de-bord-pac).
+Intégration communautaire non officielle utilisant **Polyconnect API v1**. Une connexion Internet et une clé d’accès couvrant les PAC souhaitées sont nécessaires.
 
-## Installation via HACS (Marketplace)
+> **Version alpha.** La détection, les entités et l’affichage des dernières mesures hors ligne ont été observés sur Home Assistant 2026.12.2 avec les versions précédentes. Le rendu Premium et le pilotage sur une PAC en service restent à valider.
 
-Ajouter ce dépôt personnalisé pour faire apparaître l’intégration dans la recherche HACS.
+### Installation via HACS
 
-1. Ouvrir **HACS → ⋮ → Dépôts personnalisés**.
-2. Coller `https://github.com/samothb74/ha-polytropic` dans le champ **Dépôt**.
-3. Choisir le type **Intégration**, puis cliquer sur **Ajouter**.
-4. Rechercher **Polytropic Polyconnect** dans HACS, ouvrir sa fiche et cliquer sur **Télécharger**.
-5. Redémarrer Home Assistant, puis passer à la [configuration](#configuration).
+1. Utilisez le premier bouton ci-dessus. Ajoutez le dépôt personnalisé, puis téléchargez **Polytropic Polyconnect** dans HACS.
+2. Redémarrez Home Assistant.
+3. Dans votre compte Polyconnect, ouvrez **Domotique → Créer une clé d’accès**. Sélectionnez les PAC et les droits. Enregistrez la clé en lieu sûr dès son affichage.
+4. Utilisez le second bouton ou ouvrez **Paramètres → Appareils et services → Ajouter une intégration → Polytropic Polyconnect**. Collez la clé sans préfixe `Bearer`. Activez les commandes uniquement avec une clé **Lecture + pilotage**.
 
-## Installation manuelle (alternative)
+**Si le premier bouton ne fonctionne pas**, ouvrez **HACS → ⋮ → Dépôts personnalisés**. Ajoutez `https://github.com/samothb74/ha-polytropic` avec le type **Intégration**, puis reprenez le téléchargement.
 
-1. Télécharger et décompresser [la branche main](https://github.com/samothb74/ha-polytropic/archive/refs/heads/main.zip).
-2. Copier le dossier `custom_components/polytropic` dans `/config/custom_components/`. Vérifier que le fichier `/config/custom_components/polytropic/manifest.json` existe.
-3. Redémarrer Home Assistant.
+**Sans HACS**, décompressez le code source de la [dernière version](https://github.com/samothb74/ha-polytropic/releases/latest) et copiez `custom_components/polytropic` dans `/config/custom_components/`. Vérifiez la présence de `/config/custom_components/polytropic/manifest.json`, puis reprenez à l’étape 2.
 
-## Configuration
+**Mise à jour** · Mettez à jour dans HACS et redémarrez Home Assistant. Gardez la configuration existante. Pour bénéficier du nouveau tableau de bord, générez-le de nouveau.
 
-1. Dans Polyconnect, ouvrir le compte puis **Domotique → Créer une clé d’accès**. Choisir les PAC et les droits. Conserver la clé en lieu sûr, elle est affichée une seule fois.
-2. Dans Home Assistant, ouvrir **Paramètres → Appareils et services → Ajouter une intégration → Polytropic Polyconnect**. Coller la clé sans préfixe Bearer. Cocher le pilotage uniquement avec une clé Lecture + pilotage.
+### Tableau de bord PAC
 
-Ne jamais communiquer la clé dans une issue. Protéger la configuration et les sauvegardes Home Assistant.
+| Variante | Prérequis | Affichage |
+| --- | --- | --- |
+| Native | Cartes Home Assistant | État, températures, thermostat, historique sur 24 h et quotas |
+| Premium | Mushroom, ApexCharts Card et card-mod via HACS | Bandeau horodaté, jauges, écart entrée/sortie en présence de débit et courbes sur 24 h, 7 ou 14 jours |
 
-## Tableau de bord PAC
+Dans **Outils de développement → Actions**, choisissez le mode YAML et exécutez un seul bloc.
 
-La version native reste sans dépendance graphique. Pour la version Premium, installer **Mushroom**, **ApexCharts Card** et **card-mod** via HACS et vérifier que les ressources sont chargées dans le navigateur. Les graphiques nécessitent Recorder et History. Pour une courbe complète sur 14 jours, conserver au moins 14 jours de données dans Recorder. Aucun historique du cloud n’est importé. Les courbes sont masquées hors ligne et en hivernage.
+**Native**
 
-La configuration n’est pas remplacée automatiquement lors de la mise à jour. Conserver une copie de votre configuration actuelle ou créer un second tableau de bord pour essayer le nouveau rendu.
-
-1. Ouvrir **Outils de développement → Actions**, passer en mode YAML et exécuter **un seul** de ces blocs.
+```yaml
+action: polytropic.dashboard
+data: {}
+```
 
 **Premium**
 
@@ -60,32 +63,98 @@ action: polytropic.dashboard_premium
 data: {}
 ```
 
-**Natif**
+1. Copiez la réponse complète avec `title: PAC` et `views:`. L’action ne modifie aucun tableau de bord et n’envoie aucune commande.
+2. Dans **Paramètres → Tableaux de bord**, créez un tableau vide nommé **PAC**. Ouvrez-le puis sélectionnez **Crayon → ⋮ → Éditeur de configuration brute**.
+3. Collez la réponse dans ce nouveau tableau et enregistrez. Conservez une copie de vos personnalisations avant toute modification ultérieure.
+
+Une vue est générée par PAC. Répétez l’opération après un changement d’identifiants, d’appareils ou d’options de pilotage. La langue du serveur détermine les libellés du tableau (anglais ou français par défaut).
+
+Les graphiques utilisent **Recorder et History**. Pour afficher 14 jours complets, conservez au moins 14 jours de mesures locales. Vérifiez le chargement des trois ressources Premium si une carte est introuvable. Les courbes sont masquées hors ligne et en hivernage.
+
+### Pilotage et hivernage
+
+- **Premier essai** · Comparez les températures d’entrée, de sortie et d’air, le débit, le dégivrage et les alarmes à Polyconnect après cinq minutes. Pour tester la consigne, modifiez-la d’un pas, vérifiez la valeur dans l’application puis rétablissez la consigne initiale. En cas de délai, vérifiez l’état avant de réessayer.
+- **Thermostat** · Sélectionner chauffage, refroidissement ou auto sur le thermostat démarre la PAC. Le sélecteur de mode séparé prépare le prochain démarrage sans allumer la PAC. En mode auto, seule la régulation Smart est acceptée. Les seuils solaires dépendent du modèle.
+- **Hivernage** · Dans **Paramètres → Appareils et services → Polytropic Polyconnect → Configurer**, activez l’hivernage pour toutes les PAC de la clé. Cette option bloque le pilotage et passe à une lecture par heure sans couper l’alimentation. Désactivez-la à la remise en service. Une déconnexion seule ne change pas la fréquence.
+- **Données anciennes** · Hors ligne ou après 20 minutes sans mesure récente, les commandes sont bloquées. Les dernières températures et la consigne restent dans des capteurs séparés avec la date du relevé. Sans relevé antérieur, les valeurs restent inconnues.
+- **Alertes** · Deux capteurs signalent les alarmes actives et l’expiration de la clé dans les 30 jours. Vous pouvez les utiliser dans vos automatisations. Aucun message externe n’est envoyé automatiquement.
+
+### Quotas et limites
+
+En continu, comptez 288 lectures groupées par jour en saison ou 24 en hivernage, plus la découverte et les vérifications après commande. Les limites par défaut sont de 500 lectures par jour et par clé, 5 écritures par minute et par PAC, et 150 changements hebdomadaires par paramètre et par PAC. Évitez les automatisations répétitives. Une limite atteinte peut bloquer temporairement les commandes.
+
+Les quotas et l’expiration sont vérifiés toutes les 30 minutes en saison, toutes les heures en hivernage et après une commande confirmée. Rechargez l’intégration après un changement de capacités. L’historique du cloud et le détail des alarmes ne sont pas importés.
+
+### Contribution
+
+Créez un fork et proposez une pull request. Lancez les tests hors ligne avec `python -m unittest discover -s tests`. Protégez les sauvegardes et masquez les clés, identifiants et numéros de série avant de partager des captures, configurations ou journaux.
+
+---
+
+## English
+
+This unofficial community integration uses **Polyconnect API v1**. You need Internet access and one API key covering the heat pumps you want to monitor.
+
+> **Alpha release.** Device discovery, entities and offline readings were observed on Home Assistant 2026.12.2 with earlier versions. The Premium layout and live heat pump controls still need field testing.
+
+### Install with HACS
+
+1. Use the first button above to add the custom repository. Download **Polytropic Polyconnect** in HACS.
+2. Restart Home Assistant.
+3. In your Polyconnect account, open **Home automation → Create an access key**. Select your pumps and permissions. Save the key securely as soon as it appears.
+4. Use the second button above or go to **Settings → Devices & services → Add integration → Polytropic Polyconnect**. Paste the key without the `Bearer` prefix. Only enable controls with a **Read + control** key.
+
+**If the first button does not work**, open **HACS → ⋮ → Custom repositories**. Add `https://github.com/samothb74/ha-polytropic` as an **Integration**, then download it.
+
+**Without HACS**, extract the [latest release](https://github.com/samothb74/ha-polytropic/releases/latest) source code and copy `custom_components/polytropic` into `/config/custom_components/`. Check that `/config/custom_components/polytropic/manifest.json` exists, then continue from step 2.
+
+**Upgrading** · Update in HACS and restart Home Assistant. Keep your existing configuration. Regenerate the dashboard to use the new layout.
+
+### Dashboard
+
+| Layout | Requirements | Features |
+| --- | --- | --- |
+| Native | Built-in Home Assistant cards | Status, temperatures, thermostat, 24-hour history and quotas |
+| Premium | Mushroom, ApexCharts Card and card-mod from HACS | Timestamped banner, gauges, inlet/outlet difference when water flows and 24-hour, 7-day or 14-day charts |
+
+In **Developer tools → Actions**, switch to YAML mode and run one of the following blocks.
+
+**Native**
 
 ```yaml
 action: polytropic.dashboard
 data: {}
 ```
 
-2. Copier toute la réponse contenant `title: PAC` et `views:` (le JSON est aussi accepté). Ne pas copier la commande elle-même.
-3. Dans **Paramètres → Tableaux de bord**, ajouter un tableau de bord vide nommé **PAC** et l’afficher dans la barre latérale.
-4. Ouvrir ce nouveau tableau de bord, cliquer sur le crayon puis **⋮ → Éditeur de configuration brute**. Remplacer uniquement le contenu du nouveau tableau de bord par la réponse, puis enregistrer. Ne pas remplacer un tableau de bord existant.
-5. Relancer l’action et recopier sa réponse si les identifiants, les appareils ou les options de pilotage changent.
+**Premium**
 
-Une vue par PAC. Les commandes apparaissent seulement avec le pilotage activé et une mesure récente. L’action n’écrit aucun fichier et n’envoie aucune commande. Sa réponse peut contenir les identifiants de vos entités, à masquer avant tout partage.
+```yaml
+action: polytropic.dashboard_premium
+data: {}
+```
 
-## Premier essai
+1. Copy the entire response including `title: PAC` and `views:`. The action does not modify any dashboard or send device commands.
+2. Under **Settings → Dashboards**, create a blank dashboard called **PAC**. Open it and select **Pencil → ⋮ → Raw configuration editor**.
+3. Paste the response into the new dashboard and save. Back up any customizations before making further changes.
 
-> **Hivernage** — Si la connexion est coupée ou la mesure a plus de 20 minutes, les commandes sont bloquées. Les dernières températures connues restent dans des capteurs distincts avec la date du relevé. Sans mesure enregistrée ni donnée antérieure fournie par Polyconnect, elles restent inconnues. Après la remise sous tension, attendre une nouvelle remontée et le rafraîchissement (cinq minutes).
+Each pump gets its own view. Regenerate the dashboard if entity IDs, devices or control options change. Dashboard labels follow the server language, with English for English-language servers and French otherwise.
 
-Comparer les températures entrée, sortie et air, le débit, la connexion, le dégivrage et le compteur d’alarmes à l’application. Attendre un cycle de cinq minutes. Une donnée inconnue peut rester vide.
+Charts use **Recorder and History**. Retain at least 14 days of local measurements for the full two-week view. If a Premium card is missing, check that all three resources are loaded in your browser. Charts are hidden when offline or in winter mode.
 
-Les commandes sont séparées. Le sélecteur de mode ne démarre pas une PAC arrêtée. Utiliser l’interrupteur pour démarrer. En mode auto, seule la régulation smart est acceptée. Les seuils solaires ne sont proposés que si la PAC les annonce. Pour tester la consigne, relever sa valeur, modifier d’un pas dans les limites de la machine puis vérifier dans Polyconnect et restaurer la valeur initiale. En cas de délai, vérifier l’état avant de réessayer.
+### Controls and winter mode
 
-## Limites
+- **First test** · After five minutes, compare inlet, outlet and outdoor temperatures, flow, defrost and alarms with Polyconnect. To test the setpoint, change it by one step, verify the result in the app and restore the original setting. Check the state before retrying a delayed command.
+- **Thermostat** · Selecting heat, cool or auto on the thermostat starts the pump. The separate mode selector prepares the next start without turning the pump on. Auto mode requires Smart regulation. Solar thresholds depend on the model.
+- **Winter mode** · Under **Settings → Devices & services → Polytropic Polyconnect → Configure**, enable winter mode for all pumps on the key. It blocks controls and polls hourly without physically powering off the pump. Disable it when reopening the pool. Going offline alone does not change the polling interval.
+- **Stale readings** · Controls are blocked while offline or when readings are over 20 minutes old. Separate sensors retain the last temperatures, setpoint and timestamp. Values remain unknown until a reading is available.
+- **Alerts** · Two problem sensors flag active alarms and keys expiring within 30 days. Use them in automations if desired. No external messages are sent automatically.
 
-En saison, 288 lectures groupées par jour en continu, plus découverte et vérifications après commande. Quotas par défaut de 500 lectures/jour par clé, 5 écritures/minute par PAC et 150 changements/semaine par paramètre et par PAC. Éviter les automatisations répétitives. Une limitation peut temporairement bloquer toutes les commandes de la PAC. Recharger l’intégration après changement de capacités. Le graphique exploite l’historique local. L’intégration ne récupère pas encore l’historique du cloud ni le détail des alarmes.
+### Quotas and limitations
 
-## Développement
+Continuous polling uses 288 grouped reads per day in season or 24 in winter mode, plus discovery and post-command checks. Default limits are 500 daily reads per key, 5 writes per minute per pump and 150 weekly changes per setting per pump. Avoid repetitive automations. Rate limits can temporarily block controls.
 
-Tests hors ligne avec `python -m unittest discover -s tests`. Pour proposer une modification, créer un fork et ouvrir une pull request. Ne joindre aucun identifiant, numéro de série ou journal non expurgé.
+Quota and expiry checks run every 30 minutes in season, hourly in winter mode and after confirmed commands. Reload the integration if device capabilities change. Cloud history and detailed alarm records are not imported.
+
+### Contributing
+
+Fork this repository and open a pull request. Run offline tests with `python -m unittest discover -s tests`. Protect your backups and remove API keys, identifiers and serial numbers from screenshots, configuration and logs before sharing.
