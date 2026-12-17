@@ -53,21 +53,23 @@ Dans **Outils de développement → Actions**, choisissez le mode YAML et exécu
 
 ```yaml
 action: polytropic.dashboard
-data: {}
+data:
+  language: fr
 ```
 
 **Premium**
 
 ```yaml
 action: polytropic.dashboard_premium
-data: {}
+data:
+  language: fr
 ```
 
 1. Copiez la réponse complète avec `title: PAC` et `views:`. L’action ne modifie aucun tableau de bord et n’envoie aucune commande.
 2. Dans **Paramètres → Tableaux de bord**, créez un tableau vide nommé **PAC**. Ouvrez-le puis sélectionnez **Crayon → ⋮ → Éditeur de configuration brute**.
 3. Collez la réponse dans ce nouveau tableau et enregistrez. Conservez une copie de vos personnalisations avant toute modification ultérieure.
 
-Une vue est générée par PAC. Répétez l’opération après un changement d’identifiants, d’appareils ou d’options de pilotage. La langue du serveur détermine les libellés du tableau (anglais ou français par défaut).
+Une vue est générée par PAC. Répétez l’opération après un changement d’identifiants, d’appareils ou d’options de pilotage. Les deux actions acceptent `language: fr` (par défaut) ou `language: en`. Choisissez la langue de votre profil Home Assistant, qui détermine les états et dates. Les tableaux déjà enregistrés doivent être régénérés.
 
 Les graphiques utilisent **Recorder et History**. Pour afficher 14 jours complets, conservez au moins 14 jours de mesures locales. Vérifiez le chargement des trois ressources Premium si une carte est introuvable. Les courbes sont masquées hors ligne et en hivernage.
 
@@ -123,21 +125,23 @@ In **Developer tools → Actions**, switch to YAML mode and run one of the follo
 
 ```yaml
 action: polytropic.dashboard
-data: {}
+data:
+  language: en
 ```
 
 **Premium**
 
 ```yaml
 action: polytropic.dashboard_premium
-data: {}
+data:
+  language: en
 ```
 
 1. Copy the entire response including `title: PAC` and `views:`. The action does not modify any dashboard or send device commands.
 2. Under **Settings → Dashboards**, create a blank dashboard called **PAC**. Open it and select **Pencil → ⋮ → Raw configuration editor**.
 3. Paste the response into the new dashboard and save. Back up any customizations before making further changes.
 
-Each pump gets its own view. Regenerate the dashboard if entity IDs, devices or control options change. Dashboard labels follow the server language, with English for English-language servers and French otherwise.
+Each pump gets its own view. Regenerate the dashboard if entity IDs, devices or control options change. Both actions accept `language: fr` (default) or `language: en`. Match your Home Assistant profile language, which controls states and dates. Regenerate previously saved dashboards.
 
 Charts use **Recorder and History**. Retain at least 14 days of local measurements for the full two-week view. If a Premium card is missing, check that all three resources are loaded in your browser. Charts are hidden when offline or in winter mode.
 
