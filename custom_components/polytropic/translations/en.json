@@ -28,7 +28,8 @@
     "step": {
       "init": {
         "data": {
-          "control": "Enable controls (Read + control key)"
+          "control": "Enable controls (Read + control key)",
+          "winter": "Winter mode for all pumps (hourly readings, controls locked)"
         }
       }
     }
@@ -37,6 +38,131 @@
     "dashboard": {
       "name": "Generate heat pump dashboard",
       "description": "Returns the configuration for a new dashboard without changing existing dashboards."
+    },
+    "dashboard_premium": {
+      "name": "Generate premium pool dashboard",
+      "description": "Requires Mushroom, ApexCharts Card and card-mod."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "winter": {
+        "name": "Winter mode"
+      },
+      "expirywarning": {
+        "name": "API key expiring"
+      },
+      "fault": {
+        "name": "Heat pump fault"
+      },
+      "recent": {
+        "name": "Recent readings"
+      },
+      "online": {
+        "name": "Connection"
+      },
+      "ison": {
+        "name": "Power"
+      },
+      "isdefrosting": {
+        "name": "Defrosting"
+      },
+      "isflowing": {
+        "name": "Water flow"
+      }
+    },
+    "sensor": {
+      "waterintemperature": {
+        "name": "Water inlet"
+      },
+      "waterouttemperature": {
+        "name": "Water outlet"
+      },
+      "ambienttemperature": {
+        "name": "Outdoor air"
+      },
+      "targettemperature": {
+        "name": "Setpoint"
+      },
+      "activealarmcount": {
+        "name": "Active alarms"
+      },
+      "mode": {
+        "name": "Mode"
+      },
+      "powermode": {
+        "name": "Power mode"
+      },
+      "solarlowthreshold": {
+        "name": "Solar minimum"
+      },
+      "solarhighthreshold": {
+        "name": "Solar maximum"
+      },
+      "lastreading": {
+        "name": "Last reading"
+      },
+      "lastwaterintemperature": {
+        "name": "Last water inlet"
+      },
+      "lastwaterouttemperature": {
+        "name": "Last water outlet"
+      },
+      "lastambienttemperature": {
+        "name": "Last outdoor air"
+      },
+      "lasttargettemperature": {
+        "name": "Last setpoint"
+      },
+      "keyexpiresat": {
+        "name": "Key expiry"
+      },
+      "apiused": {
+        "name": "API calls used"
+      },
+      "apiremaining": {
+        "name": "Remaining API calls"
+      },
+      "apilimit": {
+        "name": "Daily API limit"
+      }
+    },
+    "switch": {
+      "ison": {
+        "name": "Power"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode"
+      },
+      "powermode": {
+        "name": "Power mode"
+      },
+      "period": {
+        "name": "Chart period",
+        "state": {
+          "24 h": "24 h",
+          "7 d": "7 days",
+          "14 d": "14 days"
+        }
+      }
+    },
+    "number": {
+      "targettemperature": {
+        "name": "Setpoint"
+      },
+      "solarlowthreshold": {
+        "name": "Solar minimum"
+      },
+      "solarhighthreshold": {
+        "name": "Solar maximum"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "name": "Thermostat"
+      }
     }
   }
 }

@@ -28,7 +28,8 @@
     "step": {
       "init": {
         "data": {
-          "control": "Activer les commandes (clé Lecture + pilotage)"
+          "control": "Activer les commandes (clé Lecture + pilotage)",
+          "winter": "Hivernage pour toutes les PAC (lecture horaire, commandes bloquées)"
         }
       }
     }
@@ -37,6 +38,131 @@
     "dashboard": {
       "name": "Générer le tableau de bord PAC",
       "description": "Renvoie la configuration à copier dans un nouveau tableau de bord. Aucune modification automatique."
+    },
+    "dashboard_premium": {
+      "name": "Générer le tableau de bord PAC Premium",
+      "description": "Nécessite Mushroom, ApexCharts Card et card-mod."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "winter": {
+        "name": "Hivernage"
+      },
+      "expirywarning": {
+        "name": "Clé à renouveler"
+      },
+      "fault": {
+        "name": "Défaut PAC"
+      },
+      "recent": {
+        "name": "Données récentes"
+      },
+      "online": {
+        "name": "Connexion"
+      },
+      "ison": {
+        "name": "En marche"
+      },
+      "isdefrosting": {
+        "name": "Dégivrage"
+      },
+      "isflowing": {
+        "name": "Débit eau"
+      }
+    },
+    "sensor": {
+      "waterintemperature": {
+        "name": "Entrée eau"
+      },
+      "waterouttemperature": {
+        "name": "Sortie eau"
+      },
+      "ambienttemperature": {
+        "name": "Air extérieur"
+      },
+      "targettemperature": {
+        "name": "Consigne"
+      },
+      "activealarmcount": {
+        "name": "Alarmes actives"
+      },
+      "mode": {
+        "name": "Mode"
+      },
+      "powermode": {
+        "name": "Régulation"
+      },
+      "solarlowthreshold": {
+        "name": "Seuil solaire bas"
+      },
+      "solarhighthreshold": {
+        "name": "Seuil solaire haut"
+      },
+      "lastreading": {
+        "name": "Dernière mesure"
+      },
+      "lastwaterintemperature": {
+        "name": "Dernière entrée eau"
+      },
+      "lastwaterouttemperature": {
+        "name": "Dernière sortie eau"
+      },
+      "lastambienttemperature": {
+        "name": "Dernier air extérieur"
+      },
+      "lasttargettemperature": {
+        "name": "Dernière consigne"
+      },
+      "keyexpiresat": {
+        "name": "Expiration de la clé"
+      },
+      "apiused": {
+        "name": "Lectures API utilisées"
+      },
+      "apiremaining": {
+        "name": "Lectures API restantes"
+      },
+      "apilimit": {
+        "name": "Plafond quotidien API"
+      }
+    },
+    "switch": {
+      "ison": {
+        "name": "Marche / arrêt"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode"
+      },
+      "powermode": {
+        "name": "Régulation"
+      },
+      "period": {
+        "name": "Période du graphique",
+        "state": {
+          "24 h": "24 h",
+          "7 d": "7 jours",
+          "14 d": "14 jours"
+        }
+      }
+    },
+    "number": {
+      "targettemperature": {
+        "name": "Consigne"
+      },
+      "solarlowthreshold": {
+        "name": "Seuil solaire bas"
+      },
+      "solarhighthreshold": {
+        "name": "Seuil solaire haut"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "name": "Thermostat"
+      }
     }
   }
 }
