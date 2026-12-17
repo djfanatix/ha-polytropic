@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "api_key": "Clé API Polyconnect",
+          "control": "Activer les commandes (clé Lecture + pilotage)"
+        }
+      },
+      "reauth_confirm": {
+        "data": {
+          "api_key": "Clé API Polyconnect",
+          "control": "Activer les commandes (clé Lecture + pilotage)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Clé refusée",
+      "cannot_connect": "Connexion impossible",
+      "no_devices": "Aucune PAC accessible"
+    },
+    "abort": {
+      "already_configured": "Déjà configuré",
+      "reauth_successful": "Clé mise à jour"
+    }
+  }
+}

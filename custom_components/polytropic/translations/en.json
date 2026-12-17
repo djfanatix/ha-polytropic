@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "api_key": "Polyconnect API key",
+          "control": "Enable controls (Read + control key)"
+        }
+      },
+      "reauth_confirm": {
+        "data": {
+          "api_key": "Polyconnect API key",
+          "control": "Enable controls (Read + control key)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid key",
+      "cannot_connect": "Cannot connect",
+      "no_devices": "No accessible heat pumps"
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "reauth_successful": "Key updated"
+    }
+  }
+}
