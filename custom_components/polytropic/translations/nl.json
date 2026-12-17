@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "data": {
+          "api_key": "Polyconnect API-sleutel",
+          "control": "Bediening inschakelen (sleutel Lezen + bediening)"
+        }
+      },
+      "reauth_confirm": {
+        "data": {
+          "api_key": "Polyconnect API-sleutel",
+          "control": "Bediening inschakelen (sleutel Lezen + bediening)"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Ongeldige sleutel",
+      "cannot_connect": "Kan geen verbinding maken",
+      "no_devices": "Geen toegankelijke warmtepompen"
+    },
+    "abort": {
+      "already_configured": "Al geconfigureerd",
+      "reauth_successful": "Sleutel bijgewerkt"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "control": "Bediening inschakelen (sleutel Lezen + bediening)",
+          "winter": "Wintermodus voor alle pompen (metingen per uur, bediening vergrendeld)"
+        }
+      }
+    }
+  },
+  "services": {
+    "dashboard": {
+      "name": "Warmtepompdashboard genereren",
+      "description": "Geeft de configuratie van een nieuw dashboard terug zonder bestaande dashboards te wijzigen.",
+      "fields": {
+        "language": {
+          "name": "Taal van het dashboard",
+          "description": "Kies de taal van je Home Assistant-profiel. Standaard Frans."
+        }
+      }
+    },
+    "dashboard_premium": {
+      "name": "Premium zwembaddashboard genereren",
+      "description": "Vereist Mushroom, ApexCharts Card en card-mod.",
+      "fields": {
+        "language": {
+          "name": "Taal van het dashboard",
+          "description": "Kies de taal van je Home Assistant-profiel. Standaard Frans."
+        },
+        "animated_scene": {
+          "name": "Geanimeerde scène tonen",
+          "description": "Vervang de meters door de geïllustreerde scène in het gegenereerde dashboard."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "winter": {
+        "name": "Wintermodus"
+      },
+      "expirywarning": {
+        "name": "API-sleutel verloopt binnenkort"
+      },
+      "fault": {
+        "name": "Storing warmtepomp"
+      },
+      "recent": {
+        "name": "Recente metingen"
+      },
+      "online": {
+        "name": "Verbinding"
+      },
+      "ison": {
+        "name": "Aan/uit"
+      },
+      "isdefrosting": {
+        "name": "Ontdooien"
+      },
+      "isflowing": {
+        "name": "Waterdebiet"
+      }
+    },
+    "sensor": {
+      "waterintemperature": {
+        "name": "Water in"
+      },
+      "waterouttemperature": {
+        "name": "Water uit"
+      },
+      "ambienttemperature": {
+        "name": "Buitenlucht"
+      },
+      "targettemperature": {
+        "name": "Setpoint"
+      },
+      "activealarmcount": {
+        "name": "Actieve alarmen"
+      },
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "heating": "Verwarmen",
+          "cooling": "Koelen",
+          "auto": "Automatisch"
+        }
+      },
+      "powermode": {
+        "name": "Regeling",
+        "state": {
+          "eco": "Eco",
+          "smart": "Smart",
+          "boost": "Boost",
+          "solar": "Zon"
+        }
+      },
+      "solarlowthreshold": {
+        "name": "Zon minimum"
+      },
+      "solarhighthreshold": {
+        "name": "Zon maximum"
+      },
+      "lastreading": {
+        "name": "Laatste meting"
+      },
+      "lastwaterintemperature": {
+        "name": "Laatste water in"
+      },
+      "lastwaterouttemperature": {
+        "name": "Laatste water uit"
+      },
+      "lastambienttemperature": {
+        "name": "Laatste buitenlucht"
+      },
+      "lasttargettemperature": {
+        "name": "Laatste setpoint"
+      },
+      "keyexpiresat": {
+        "name": "Vervaldatum sleutel"
+      },
+      "apiused": {
+        "name": "Gebruikte API-oproepen"
+      },
+      "apiremaining": {
+        "name": "Resterende API-oproepen"
+      },
+      "apilimit": {
+        "name": "Dagelijkse API-limiet"
+      }
+    },
+    "switch": {
+      "ison": {
+        "name": "Aan/uit"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Modus",
+        "state": {
+          "heating": "Verwarmen",
+          "cooling": "Koelen",
+          "auto": "Automatisch"
+        }
+      },
+      "powermode": {
+        "name": "Regeling",
+        "state": {
+          "eco": "Eco",
+          "smart": "Smart",
+          "boost": "Boost",
+          "solar": "Zon"
+        }
+      },
+      "period": {
+        "name": "Periode grafiek",
+        "state": {
+          "24 h": "24 u",
+          "7 d": "7 dagen",
+          "14 d": "14 dagen"
+        }
+      }
+    },
+    "number": {
+      "targettemperature": {
+        "name": "Setpoint"
+      },
+      "solarlowthreshold": {
+        "name": "Zon minimum"
+      },
+      "solarhighthreshold": {
+        "name": "Zon maximum"
+      }
+    },
+    "climate": {
+      "thermostat": {
+        "name": "Thermostaat"
+      }
+    }
+  }
+}
