@@ -23,5 +23,20 @@
       "already_configured": "Déjà configuré",
       "reauth_successful": "Clé mise à jour"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "control": "Activer les commandes (clé Lecture + pilotage)"
+        }
+      }
+    }
+  },
+  "services": {
+    "dashboard": {
+      "name": "Générer le tableau de bord PAC",
+      "description": "Renvoie la configuration à copier dans un nouveau tableau de bord. Aucune modification automatique."
+    }
   }
 }

@@ -23,5 +23,20 @@
       "already_configured": "Already configured",
       "reauth_successful": "Key updated"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "control": "Enable controls (Read + control key)"
+        }
+      }
+    }
+  },
+  "services": {
+    "dashboard": {
+      "name": "Generate heat pump dashboard",
+      "description": "Returns the configuration for a new dashboard without changing existing dashboards."
+    }
   }
 }
