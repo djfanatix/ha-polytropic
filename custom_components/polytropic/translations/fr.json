@@ -52,6 +52,10 @@
         "language": {
           "name": "Langue du tableau de bord",
           "description": "Choisissez la langue de votre profil Home Assistant. Par défaut, français."
+        },
+        "animated_scene": {
+          "name": "Afficher la scène animée",
+          "description": "Remplace les jauges par la scène illustrée sur le tableau généré."
         }
       }
     }

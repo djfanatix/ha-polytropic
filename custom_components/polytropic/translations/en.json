@@ -52,6 +52,10 @@
         "language": {
           "name": "Dashboard language",
           "description": "Match your Home Assistant profile language. Defaults to French."
+        },
+        "animated_scene": {
+          "name": "Show animated scene",
+          "description": "Replace gauges with the illustrated scene in the generated dashboard."
         }
       }
     }
