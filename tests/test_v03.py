@@ -26,13 +26,12 @@ class Premium(unittest.TestCase):
     def test_premium(self):
         enhance(self.config, [self.ids])
         text = json.dumps(self.config)
-        self.assertIn("custom:mushroom-entity-card", text)
+        self.assertIn("custom:mushroom-template-card", text)
         self.assertIn("card_mod", text)
-        self.assertNotIn("gauge", text)
-        self.assertIn("custom:polytropic-scene", text)
+        self.assertIn("gauge", text)
         self.assertNotIn("thermostat", text)
         history = next(s for s in self.config["views"][0]["sections"]
-                       if s["cards"][0].get("heading") == "Historique local")
+                       if s["cards"][0]["heading"] == "Historique local")
         self.assertEqual(history["visibility"][0]["state"], "on")
         self.assertEqual([c["card"]["graph_span"] for c in history["cards"][2:]],
                          ["24h", "7d", "14d"])
@@ -40,8 +39,8 @@ class Premium(unittest.TestCase):
     def test_english(self):
         enhance(self.config, [self.ids], True)
         text = json.dumps(localize(self.config))
-        self.assertIn("Local history", text)
-        self.assertIn('"language": "en"', text)
+        self.assertIn("Last known values", text)
+        self.assertIn("Winter mode", text)
 
     def test_expiry(self):
         now = datetime.now(timezone.utc)
@@ -60,25 +59,40 @@ class Premium(unittest.TestCase):
         for premium in (False, True):
             config = present(build_dashboard([self.ids]), [self.ids], premium)
             text = json.dumps(config, ensure_ascii=False)
-            if premium:
-                self.assertEqual(config["views"][0]["sections"][0]["cards"][0]["language"], "fr")
-                self.assertIn("Historique local", text)
-                continue
             for label in ("Piscine", "Dernières valeurs connues", "Hivernage", "Entrée eau",
                           "Dernière mesure", "Appels utilisés", "Expiration de la clé"):
                 self.assertIn(label, text)
             for label in ("Pool", "Winter mode", "Last reading", "Last known values",
                           "Water inlet", "Calls used", "Key expiry", "Saved readings"):
                 self.assertNotIn(label, text)
-
+            if premium:
+                self.assertIn("Dernier relevé", text)
 
     def test_explicit_language_both_layouts(self):
         for premium in (False, True):
             for language, title in (("en", "Pool"), ("fr", "Piscine")):
                 config = present(build_dashboard([self.ids]), [self.ids], premium, language)
-                first = config["views"][0]["sections"][0]["cards"][0]
-                if premium:
-                    self.assertEqual(first["language"], language)
-                else:
-                    self.assertEqual(first["heading"], title)
+                self.assertEqual(config["views"][0]["sections"][0]["cards"][0]["heading"], title)
                 self.assertIn("binary_sensor.online", json.dumps(config))
+
+
+    def test_scene_requires_explicit_opt_in(self):
+        for premium, enabled in [(False, True), (True, False), (True, "false"), (True, None)]:
+            result = present(build_dashboard([self.ids]), [self.ids], premium, "fr", enabled)
+            self.assertNotIn("custom:polytropic-scene", json.dumps(result))
+        default = present(build_dashboard([self.ids]), [self.ids], premium=True)
+        self.assertIn("gauge", json.dumps(default))
+        self.assertNotIn("custom:polytropic-scene", json.dumps(default))
+
+    def test_animated_scene_multilingual(self):
+        for language in ("en", "fr"):
+            ids = [self.ids, {**self.ids, "switch.isOn": "switch.pump"}]
+            result = present(build_dashboard(ids), ids, True, language, True)
+            self.assertEqual(len(result["views"]), 2)
+            for view in result["views"]:
+                first = view["sections"][0]["cards"][0]
+                self.assertEqual(first["type"], "custom:polytropic-scene")
+                self.assertEqual(first["language"], language)
+                self.assertNotIn("switch.pump", first["entities"].values())
+                self.assertNotIn("gauge", json.dumps(view))
+            self.assertIn("switch.pump", json.dumps(result))
