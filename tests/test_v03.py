@@ -1,0 +1,54 @@
+import json
+import sys
+import unittest
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components/polytropic"))
+from dashboard import build_dashboard
+from premium import enhance, localize
+from readings import expiry_warning
+
+
+class Premium(unittest.TestCase):
+    def setUp(self):
+        self.ids = {k: k.lower() for k in (
+            "binary_sensor.recent", "binary_sensor.online", "binary_sensor.winter",
+            "binary_sensor.fault", "binary_sensor.expiryWarning", "binary_sensor.isFlowing",
+            "sensor.waterInTemperature", "sensor.waterOutTemperature", "sensor.lastReading",
+            "sensor.lastwaterInTemperature", "select.period")}
+        self.config = build_dashboard([self.ids])
+
+    def test_native(self):
+        self.assertNotIn("custom:", json.dumps(self.config))
+        self.assertIn("binary_sensor.expirywarning", json.dumps(self.config))
+
+    def test_premium(self):
+        enhance(self.config, [self.ids])
+        text = json.dumps(self.config)
+        self.assertIn("custom:mushroom-template-card", text)
+        self.assertIn("card_mod", text)
+        self.assertIn("gauge", text)
+        self.assertNotIn("thermostat", text)
+        history = next(s for s in self.config["views"][0]["sections"]
+                       if s["cards"][0]["heading"] == "Historique local")
+        self.assertEqual(history["visibility"][0]["state"], "on")
+        self.assertEqual([c["card"]["graph_span"] for c in history["cards"][2:]],
+                         ["24h", "7d", "14d"])
+
+    def test_english(self):
+        enhance(self.config, [self.ids], True)
+        text = json.dumps(localize(self.config))
+        self.assertIn("Last known values", text)
+        self.assertIn("Winter mode", text)
+
+    def test_expiry(self):
+        now = datetime.now(timezone.utc)
+        self.assertIsNone(expiry_warning(None))
+        self.assertTrue(expiry_warning((now + timedelta(days=28)).isoformat()))
+        self.assertFalse(expiry_warning((now + timedelta(days=32)).isoformat()))
+
+    def test_no_selector(self):
+        self.ids.pop("select.period")
+        enhance(self.config, [self.ids])
+        self.assertEqual(json.dumps(self.config).count("custom:apexcharts-card"), 1)
