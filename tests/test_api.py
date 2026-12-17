@@ -41,7 +41,7 @@ class Tests(unittest.IsolatedAsyncioTestCase):
             response(202, {"status": "pending", "operationId": "abc"}),
             response(200, {"status": "succeeded"})]
         with patch("api.asyncio.sleep", new_callable=AsyncMock):
-            await self.client.write("a", "isOn", True)
+            await self.client.write("a", {"isOn": True})
         self.assertEqual([c.args[0] for c in self.session.request.call_args_list], ["PATCH", "GET"])
 
     def test_temperature(self):
