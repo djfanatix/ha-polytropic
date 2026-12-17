@@ -1,2 +1,5 @@
 dashboard:
   fields: {}
+
+dashboard_premium:
+  fields: {}

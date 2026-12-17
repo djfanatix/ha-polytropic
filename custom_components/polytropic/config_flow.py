@@ -40,7 +40,7 @@ class Flow(ConfigFlow, domain=DOMAIN):
                 if not devices:
                     errors["base"] = "no_devices"
                 elif step == "reauth_confirm":
-                    return self.async_update_reload_and_abort(self._get_reauth_entry(), data=data, options={"control": data["control"]})
+                    return self.async_update_reload_and_abort(self._get_reauth_entry(), data=data, options={**self._get_reauth_entry().options, "control": data["control"]})
                 else:
                     await self.async_set_unique_id(DOMAIN)
                     self._abort_if_unique_id_configured()
@@ -59,4 +59,5 @@ class Options(OptionsFlowWithReload):
         enabled = entry.options.get("control", entry.data["control"])
         return self.async_show_form(step_id="init", data_schema=vol.Schema({
             vol.Required("control", default=enabled): bool,
+            vol.Required("winter", default=entry.options.get("winter", False)): bool,
         }))

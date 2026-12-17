@@ -39,12 +39,20 @@ def build_dashboard(pumps):
         live = [condition(ready, "on")] if ready in ids else None
         status = [tile(online, "Connexion", "access-point", "green"),
                   tile("sensor.lastReading", "Dernière mesure", "clock-outline", "blue")]
+        winter = "binary_sensor.winter"
+        normal = [condition(winter, "off")] if winter in ids else []
+        for key, message in [(winter, "**Hivernage** · Lecture horaire, commandes suspendues."),
+                             ("binary_sensor.fault", "**Alarme active** · Consulter Polyconnect."),
+                             ("binary_sensor.expiryWarning", "**Clé à renouveler sous 30 jours** · Ouvrir Polyconnect.")]:
+            if key in ids:
+                status.append({"type": "conditional", "conditions": [condition(key, "on")],
+                               "card": note(message)})
         if online in ids:
-            status.append({"type": "conditional", "conditions": [condition(online, "off")],
+            status.append({"type": "conditional", "conditions": [*normal, condition(online, "off")],
                            "card": note("**Installation hors ligne** · Vérifiez l’alimentation et la connexion si la PAC n’est pas en hivernage.")})
         if ready in ids and online in ids:
             status.append({"type": "conditional", "conditions": [
-                condition(online, "on"), condition(ready, "off")],
+                *normal, condition(online, "on"), condition(ready, "off")],
                 "card": note("**En attente de mesures récentes** · Le pilotage est suspendu.")})
         section("Piscine", "pool", status)
         temps = [("waterInTemperature", "Entrée eau", "waves-arrow-right", "blue"),
@@ -78,7 +86,7 @@ def build_dashboard(pumps):
                  if "sensor." + k in ids]
         if lines:
             section("Températures sur 24 h", "chart-line", [
-                {"type": "history-graph", "hours_to_show": 24, "entities": lines}])
+                {"type": "history-graph", "hours_to_show": 24, "entities": lines}], live)
         section("Polyconnect", "cloud-outline", [
             tile("sensor.apiUsed", "Appels utilisés", "api", "blue"),
             tile("sensor.apiRemaining", "Restants", "counter", "green"),

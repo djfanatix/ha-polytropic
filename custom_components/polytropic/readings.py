@@ -41,3 +41,10 @@ def merge_readings(states, devices, previous, quota):
                          "recent": fresh(state),
                          **{"last" + k: saved.get(k) for k in TEMPS}}
     return data, cache
+
+
+def expiry_warning(value):
+    expiry = parse(value)
+    if expiry is None:
+        return None
+    return (expiry - datetime.now(timezone.utc)).total_seconds() <= 30 * 86400

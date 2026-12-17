@@ -12,7 +12,7 @@ class PumpEntity(CoordinatorEntity):
         self.uid = device["id"]
         self.key = key
         self._attr_unique_id = f"{self.uid}_{key}"
-        self._attr_name = name
+        self._attr_translation_key = key.lower()
         self._attr_device_info = {
             "identifiers": {(DOMAIN, self.uid)},
             "manufacturer": "Polytropic",
@@ -34,8 +34,8 @@ class PumpEntity(CoordinatorEntity):
     def available(self):
         state = self.coordinator.data.get(self.uid, {})
         return (super().available and self.uid in self.coordinator.devices and bool(state)
-                and (self.key in ("online", "recent", "keyExpiresAt")
-                     or self.key.startswith(("last", "api")) or fresh(state)))
+                and (self.key in ("online", "recent", "keyExpiresAt", "winter", "expiryWarning")
+                     or self.key.startswith(("last", "api")) or (not self.coordinator.winter and fresh(state))))
 
     @property
     def value(self):

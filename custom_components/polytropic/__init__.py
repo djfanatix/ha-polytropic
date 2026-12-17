@@ -7,6 +7,8 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.config_entries import ConfigEntryState
 from .dashboard import build_dashboard
+from .premium import enhance, localize
+from .readings import expiry_warning
 from .readings import merge_readings, quota_fields, fresh
 import logging
 from time import monotonic
@@ -25,8 +27,9 @@ ERRORS = (ApiError, ClientError, TimeoutError, ValueError, TypeError, KeyError)
 
 class Coordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry):
+        self.winter = entry.options.get("winter", False)
         super().__init__(hass, logging.getLogger(__name__), name=DOMAIN,
-                         config_entry=entry, update_interval=timedelta(minutes=5))
+                         config_entry=entry, update_interval=timedelta(minutes=60 if self.winter else 5))
         self.api = Client(async_get_clientsession(hass), entry.data["api_key"])
         self.control = entry.options.get("control", entry.data["control"])
         self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.readings")
@@ -54,6 +57,12 @@ class Coordinator(DataUpdateCoordinator):
                     self.quota = {}
             states = await self.api.states()
             data, cache = merge_readings(states, self.devices, self.cache, self.quota)
+            for state in data.values():
+                state["winter"] = self.winter
+                state["recent"] = state["recent"] and not self.winter
+                state["expiryWarning"] = expiry_warning(state.get("keyExpiresAt"))
+                count = state.get("activeAlarmCount")
+                state["fault"] = count > 0 if state["recent"] and isinstance(count, int) else None
             if cache != self.cache:
                 self.cache = cache
                 self.store.async_delay_save(lambda: self.cache, 10)
@@ -71,6 +80,8 @@ class Coordinator(DataUpdateCoordinator):
             await self._command(uid, changes)
 
     async def _command(self, uid, changes):
+        if self.winter:
+            raise HomeAssistantError("Winter mode / Hivernage")
         try:
             if not self.control:
                 raise ApiError("Read only")
@@ -109,10 +120,15 @@ async def async_setup(hass, config):
                     pumps.append(ids)
         if not pumps:
             raise HomeAssistantError("Aucune PAC chargée")
-        return build_dashboard(pumps)
+        config = build_dashboard(pumps)
+        english = hass.config.language.startswith("en")
+        if call.service == "dashboard_premium":
+            enhance(config, pumps, english)
+        return localize(config) if english else config
 
-    hass.services.async_register(DOMAIN, "dashboard", dashboard,
-                                 schema=vol.Schema({}), supports_response=SupportsResponse.ONLY)
+    for name in ("dashboard", "dashboard_premium"):
+        hass.services.async_register(DOMAIN, name, dashboard,
+                                     schema=vol.Schema({}), supports_response=SupportsResponse.ONLY)
     return True
 
 
