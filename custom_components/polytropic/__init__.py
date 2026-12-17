@@ -131,11 +131,20 @@ async def async_setup(hass, config):
         if not pumps:
             raise HomeAssistantError("Aucune PAC chargée")
         config = build_dashboard(pumps)
-        return present(config, pumps, call.service == "dashboard_premium", call.data.get("language", "fr"))
+        return present(
+            config, pumps, premium=call.service == "dashboard_premium",
+            language=call.data.get("language", "fr"),
+            animated_scene=call.data.get("animated_scene", False),
+        )
 
     for name in ("dashboard", "dashboard_premium"):
-        hass.services.async_register(DOMAIN, name, dashboard,
-                                     schema=vol.Schema({vol.Optional("language", default="fr"): vol.In(["fr", "en"])}), supports_response=SupportsResponse.ONLY)
+        fields = {vol.Optional("language", default="fr"): vol.In(["fr", "en"])}
+        if name == "dashboard_premium":
+            fields[vol.Optional("animated_scene", default=False)] = bool
+        hass.services.async_register(
+            DOMAIN, name, dashboard, schema=vol.Schema(fields),
+            supports_response=SupportsResponse.ONLY,
+        )
     return True
 
 
