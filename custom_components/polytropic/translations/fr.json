@@ -37,11 +37,23 @@
   "services": {
     "dashboard": {
       "name": "Générer le tableau de bord PAC",
-      "description": "Renvoie la configuration à copier dans un nouveau tableau de bord. Aucune modification automatique."
+      "description": "Renvoie la configuration à copier dans un nouveau tableau de bord. Aucune modification automatique.",
+      "fields": {
+        "language": {
+          "name": "Langue du tableau de bord",
+          "description": "Choisissez la langue de votre profil Home Assistant. Par défaut, français."
+        }
+      }
     },
     "dashboard_premium": {
       "name": "Générer le tableau de bord PAC Premium",
-      "description": "Nécessite Mushroom, ApexCharts Card et card-mod."
+      "description": "Nécessite Mushroom, ApexCharts Card et card-mod.",
+      "fields": {
+        "language": {
+          "name": "Langue du tableau de bord",
+          "description": "Choisissez la langue de votre profil Home Assistant. Par défaut, français."
+        }
+      }
     }
   },
   "entity": {
@@ -88,10 +100,21 @@
         "name": "Alarmes actives"
       },
       "mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "heating": "Chauffage",
+          "cooling": "Refroidissement",
+          "auto": "Automatique"
+        }
       },
       "powermode": {
-        "name": "Régulation"
+        "name": "Régulation",
+        "state": {
+          "eco": "Économique",
+          "smart": "Intelligent",
+          "boost": "Puissance maximale",
+          "solar": "Solaire"
+        }
       },
       "solarlowthreshold": {
         "name": "Seuil solaire bas"
@@ -134,10 +157,21 @@
     },
     "select": {
       "mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "heating": "Chauffage",
+          "cooling": "Refroidissement",
+          "auto": "Automatique"
+        }
       },
       "powermode": {
-        "name": "Régulation"
+        "name": "Régulation",
+        "state": {
+          "eco": "Économique",
+          "smart": "Intelligent",
+          "boost": "Puissance maximale",
+          "solar": "Solaire"
+        }
       },
       "period": {
         "name": "Période du graphique",

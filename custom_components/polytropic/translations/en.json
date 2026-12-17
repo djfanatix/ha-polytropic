@@ -37,11 +37,23 @@
   "services": {
     "dashboard": {
       "name": "Generate heat pump dashboard",
-      "description": "Returns the configuration for a new dashboard without changing existing dashboards."
+      "description": "Returns the configuration for a new dashboard without changing existing dashboards.",
+      "fields": {
+        "language": {
+          "name": "Dashboard language",
+          "description": "Match your Home Assistant profile language. Defaults to French."
+        }
+      }
     },
     "dashboard_premium": {
       "name": "Generate premium pool dashboard",
-      "description": "Requires Mushroom, ApexCharts Card and card-mod."
+      "description": "Requires Mushroom, ApexCharts Card and card-mod.",
+      "fields": {
+        "language": {
+          "name": "Dashboard language",
+          "description": "Match your Home Assistant profile language. Defaults to French."
+        }
+      }
     }
   },
   "entity": {
@@ -88,10 +100,21 @@
         "name": "Active alarms"
       },
       "mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "heating": "Heating",
+          "cooling": "Cooling",
+          "auto": "Automatic"
+        }
       },
       "powermode": {
-        "name": "Power mode"
+        "name": "Power mode",
+        "state": {
+          "eco": "Eco",
+          "smart": "Smart",
+          "boost": "Boost",
+          "solar": "Solar"
+        }
       },
       "solarlowthreshold": {
         "name": "Solar minimum"
@@ -134,10 +157,21 @@
     },
     "select": {
       "mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "heating": "Heating",
+          "cooling": "Cooling",
+          "auto": "Automatic"
+        }
       },
       "powermode": {
-        "name": "Power mode"
+        "name": "Power mode",
+        "state": {
+          "eco": "Eco",
+          "smart": "Smart",
+          "boost": "Boost",
+          "solar": "Solar"
+        }
       },
       "period": {
         "name": "Chart period",
