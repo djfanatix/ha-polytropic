@@ -3,6 +3,7 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 from .entity import PumpEntity, entities
 
 FIELDS = {
+    "recent": "Données récentes",
     "online": "Connexion",
     "isOn": "En marche",
     "isDefrosting": "Dégivrage",
@@ -15,6 +16,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
 
 class PumpBinarySensor(PumpEntity, BinarySensorEntity):
+    @property
+    def device_class(self):
+        return "connectivity" if self.key == "online" else None
+
     @property
     def is_on(self):
         return self.value

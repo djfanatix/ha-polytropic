@@ -1,6 +1,7 @@
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DOMAIN
+from .readings import fresh
 
 
 class PumpEntity(CoordinatorEntity):
@@ -18,6 +19,7 @@ class PumpEntity(CoordinatorEntity):
             "model": device["model"],
             "name": device.get("name") or device.get("serialNumber") or "Polytropic",
         }
+        self.cap = cap
         if cap and cap["type"] == "enum":
             self._attr_options = cap["values"]
         if cap and cap["type"] == "number":
@@ -32,7 +34,8 @@ class PumpEntity(CoordinatorEntity):
     def available(self):
         state = self.coordinator.data.get(self.uid, {})
         return (super().available and self.uid in self.coordinator.devices and bool(state)
-                and (self.key == "online" or state.get("online") is not False))
+                and (self.key in ("online", "recent", "keyExpiresAt")
+                     or self.key.startswith(("last", "api")) or fresh(state)))
 
     @property
     def value(self):

@@ -49,9 +49,9 @@ class Client:
     async def states(self):
         return {d["id"]: d for d in (await self.call("devices/state"))["devices"]}
 
-    async def write(self, uid, field, value):
+    async def write(self, uid, changes):
         async with self.lock:
-            result = await self.call(f"devices/{quote(uid, safe='')}/parameters", {field: value})
+            result = await self.call(f"devices/{quote(uid, safe='')}/parameters", changes)
             if result["status"] == "pending":
                 path = "operations/" + quote(result["operationId"], safe="")
                 for _ in range(16):

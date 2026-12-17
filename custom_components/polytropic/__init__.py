@@ -1,5 +1,13 @@
 """Polytropic cloud integration."""
 from datetime import timedelta
+import asyncio
+from homeassistant.core import SupportsResponse
+import voluptuous as vol
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.storage import Store
+from homeassistant.config_entries import ConfigEntryState
+from .dashboard import build_dashboard
+from .readings import merge_readings, quota_fields, fresh
 import logging
 from time import monotonic
 
@@ -11,7 +19,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import Client, Unauthorized, ApiError, validate
 
 DOMAIN = "polytropic"
-PLATFORMS = ["sensor", "binary_sensor", "switch", "select", "number"]
+PLATFORMS = ["sensor", "binary_sensor", "switch", "select", "number", "climate"]
 ERRORS = (ApiError, ClientError, TimeoutError, ValueError, TypeError, KeyError)
 
 
@@ -20,7 +28,12 @@ class Coordinator(DataUpdateCoordinator):
         super().__init__(hass, logging.getLogger(__name__), name=DOMAIN,
                          config_entry=entry, update_interval=timedelta(minutes=5))
         self.api = Client(async_get_clientsession(hass), entry.data["api_key"])
-        self.control = entry.data["control"]
+        self.control = entry.options.get("control", entry.data["control"])
+        self.store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.readings")
+        self.cache = None
+        self.quota = {}
+        self.next_quota = 0
+        self.command_lock = asyncio.Lock()
         self.devices = {}
         self.next_scan = 0
 
@@ -29,19 +42,44 @@ class Coordinator(DataUpdateCoordinator):
             if monotonic() >= self.next_scan:
                 self.devices = await self.api.devices()
                 self.next_scan = monotonic() + 86400
-            return await self.api.states()
+            if self.cache is None:
+                self.cache = await self.store.async_load() or {}
+            if monotonic() >= self.next_quota:
+                self.next_quota = monotonic() + 1800
+                try:
+                    self.quota = quota_fields(await self.api.call("quota"))
+                except Unauthorized:
+                    raise
+                except ERRORS:
+                    self.quota = {}
+            states = await self.api.states()
+            data, cache = merge_readings(states, self.devices, self.cache, self.quota)
+            if cache != self.cache:
+                self.cache = cache
+                self.store.async_delay_save(lambda: self.cache, 10)
+            return data
         except Unauthorized as err:
             raise ConfigEntryAuthFailed from err
         except ERRORS as err:
             raise UpdateFailed("Polyconnect unavailable") from err
 
     async def change(self, uid, key, value):
+        await self.command(uid, {key: value})
+
+    async def command(self, uid, changes):
+        async with self.command_lock:
+            await self._command(uid, changes)
+
+    async def _command(self, uid, changes):
         try:
             if not self.control:
                 raise ApiError("Read only")
             caps = {c["parameter"]: c for c in self.devices[uid]["capabilities"]}
-            validate(caps[key], self.data[uid], value)
-            await self.api.write(uid, key, value)
+            if not self.last_update_success or not fresh(self.data[uid]):
+                raise ApiError("Données hors ligne ou anciennes")
+            for key, value in changes.items():
+                validate(caps[key], self.data[uid], value)
+            await self.api.write(uid, changes)
         except Unauthorized as err:
             self.config_entry.async_start_reauth(self.hass)
             raise HomeAssistantError("Invalid key") from err
@@ -50,7 +88,32 @@ class Coordinator(DataUpdateCoordinator):
             raise HomeAssistantError(str(err)) from err
         except ERRORS as err:
             raise HomeAssistantError("Command not confirmed") from err
+        self.next_quota = 0
         await self.async_request_refresh()
+
+
+async def async_setup(hass, config):
+    async def dashboard(call):
+        registry = er.async_get(hass)
+        pumps = []
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            if entry.state != ConfigEntryState.LOADED:
+                continue
+            for uid in entry.runtime_data.devices:
+                ids = {}
+                for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+                    if item.disabled_by is None and item.unique_id.startswith(uid + "_"):
+                        field = item.unique_id[len(uid) + 1:]
+                        ids[item.entity_id.split(".")[0] + "." + field] = item.entity_id
+                if ids:
+                    pumps.append(ids)
+        if not pumps:
+            raise HomeAssistantError("Aucune PAC chargée")
+        return build_dashboard(pumps)
+
+    hass.services.async_register(DOMAIN, "dashboard", dashboard,
+                                 schema=vol.Schema({}), supports_response=SupportsResponse.ONLY)
+    return True
 
 
 async def async_setup_entry(hass, entry):
