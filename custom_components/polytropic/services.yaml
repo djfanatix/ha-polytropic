@@ -1,5 +1,23 @@
 dashboard:
-  fields: {}
+  fields:
+    language:
+      default: fr
+      selector:
+        select:
+          options:
+            - label: Français
+              value: fr
+            - label: English
+              value: en
 
 dashboard_premium:
-  fields: {}
+  fields:
+    language:
+      default: fr
+      selector:
+        select:
+          options:
+            - label: Français
+              value: fr
+            - label: English
+              value: en

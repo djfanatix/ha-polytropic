@@ -7,7 +7,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.config_entries import ConfigEntryState
 from .dashboard import build_dashboard
-from .premium import enhance, localize
+from .premium import present
 from .readings import expiry_warning
 from .readings import merge_readings, quota_fields, fresh
 import logging
@@ -121,14 +121,11 @@ async def async_setup(hass, config):
         if not pumps:
             raise HomeAssistantError("Aucune PAC chargée")
         config = build_dashboard(pumps)
-        english = hass.config.language.startswith("en")
-        if call.service == "dashboard_premium":
-            enhance(config, pumps, english)
-        return localize(config) if english else config
+        return present(config, pumps, call.service == "dashboard_premium", call.data.get("language", "fr"))
 
     for name in ("dashboard", "dashboard_premium"):
         hass.services.async_register(DOMAIN, name, dashboard,
-                                     schema=vol.Schema({}), supports_response=SupportsResponse.ONLY)
+                                     schema=vol.Schema({vol.Optional("language", default="fr"): vol.In(["fr", "en"])}), supports_response=SupportsResponse.ONLY)
     return True
 
 

@@ -143,3 +143,11 @@ def localize(value):
     if isinstance(value, list):
         return [localize(v) for v in value]
     return EN.get(value, value)
+
+
+def present(config, pumps, premium=False, language="fr"):
+    """Generated labels are static. Never infer the user's language from the server."""
+    english = language == "en"
+    if premium:
+        enhance(config, pumps, english)
+    return localize(config) if english else config

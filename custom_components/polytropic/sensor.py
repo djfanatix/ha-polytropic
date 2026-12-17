@@ -32,12 +32,13 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class PumpSensor(PumpEntity, SensorEntity):
     def __init__(self, *args):
         super().__init__(*args)
+        if self.key in ("mode", "powerMode") and self.cap and self.cap.get("values"):
+            self._attr_device_class = "enum"
         if self.key in ("lastReading", "keyExpiresAt"):
             self._attr_device_class = "timestamp"
         if self.key.startswith(("api", "last")) or self.key == "keyExpiresAt":
             self._attr_entity_category = EntityCategory.DIAGNOSTIC
         if self.key.startswith("api"):
-            self._attr_native_unit_of_measurement = "appels"
             self._attr_icon = "mdi:api"
 
     @property
