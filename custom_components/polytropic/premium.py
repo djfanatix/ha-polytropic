@@ -6,33 +6,6 @@ STYLE = """ha-card {
   background: linear-gradient(145deg,rgba(37,177,201,.09),transparent 85%),var(--card-background-color);
   box-shadow: 0 4px 16px rgba(12,74,96,.05);
 }"""
-HERO = """ha-card {
-  border-radius: 22px; border: 0; padding: 12px;
-  background: radial-gradient(ellipse at 97% 0%,#087e88,transparent 70%),#073d56;
-  --primary-text-color: white; --secondary-text-color: #cefbff;
-  --card-primary-color: white; --card-secondary-color: #cefbff;
-  color: white;
-}"""
-
-
-def banner(ids, english):
-    def test(field):
-        return "is_state('" + ids.get("binary_sensor." + field, "binary_sensor.pac_missing") + "', 'on')"
-
-    winter, recent, online = map(test, ["winter", "recent", "online"])
-    labels = (["Winter mode", "Live", "Waiting for data", "Offline or unavailable"]
-              if english else ["Hivernage", "En direct", "En attente", "Hors ligne ou indisponible"])
-    title = ("{% if " + winter + " %}" + labels[0] + "{% elif " + recent + " %}" + labels[1]
-             + "{% elif " + online + " %}" + labels[2] + "{% else %}" + labels[3] + "{% endif %}")
-    stamp = ids.get("sensor.lastReading", "sensor.pac_missing")
-    date = ("{% set t = as_timestamp(states('" + stamp + "'), none) %}"
-            "{% if t is not none %}{{ t | timestamp_custom('%d/%m/%Y · %H:%M', true) }}"
-            "{% else %}—{% endif %}")
-    return {"type": "custom:mushroom-template-card", "primary": "POLYCONNECT   /   " + title,
-            "secondary": ("Last reading · " if english else "Dernier relevé · ") + date,
-            "icon": "mdi:pool", "color": "#62e7ed", "multiline_secondary": True,
-            "tap_action": {"action": "none"}, "card_mod": {"style": HERO},
-            "grid_options": {"columns": 12, "rows": "auto"}}
 
 
 def graph(lines, span):
@@ -54,48 +27,25 @@ def graph(lines, span):
 
 def enhance(config, pumps, english=False):
     for view, ids in zip(config["views"], pumps):
+        # Exclude control entities: the illustration only reads telemetry.
+        sources = {key.split(".", 1)[1]: value for key, value in ids.items()
+                   if key.startswith(("sensor.", "binary_sensor."))}
+        scene = {"type": "custom:polytropic-scene", "language": "en" if english else "fr",
+                 "entities": sources, "grid_options": {"columns": "full", "rows": "auto"}}
+        sections = [{"type": "grid", "column_span": 2, "cards": [scene]}]
         for section in view["sections"]:
             cards = section["cards"]
             name = cards[0]["heading"]
-            if name == "Piscine":
-                cards.insert(1, banner(ids, english))
-            if name in ("Températures", "Dernières valeurs connues"):
-                for index, card in enumerate(cards):
-                    if card["type"] != "tile":
-                        continue
-                    entity = card["entity"]
-                    # A gauge needs a number. Keep a simple tile for missing readings.
-                    minimum = -20 if card["name"] == "Air extérieur" else 0
-                    gauge = {"type": "gauge", "entity": entity, "name": card["name"],
-                             "needle": True, "min": minimum, "max": 45,
-                             "segments": [{"from": minimum, "color": "#259BD5"},
-                                          {"from": 18, "color": "#10B5B0"},
-                                          {"from": 28, "color": "#EDAA46"}],
-                             "card_mod": {"style": STYLE}}
-                    valid = {"condition": "state", "entity": entity,
-                             "state_not": ["unavailable", "unknown"]}
-                    invalid = {"condition": "state", "entity": entity,
-                               "state": ["unavailable", "unknown"]}
-                    cards[index] = {"type": "vertical-stack", "grid_options": {"columns": 6, "rows": "auto"},
-                                    "cards": [{"type": "conditional", "conditions": [valid], "card": gauge},
-                                              {"type": "conditional", "conditions": [invalid], "card": card}]}
-            if name == "Températures" and all(k in ids for k in (
-                    "sensor.waterInTemperature", "sensor.waterOutTemperature", "binary_sensor.isFlowing")):
-                inlet = ids["sensor.waterInTemperature"]
-                outlet = ids["sensor.waterOutTemperature"]
-                flow = ids["binary_sensor.isFlowing"]
-                delta = ("{% set a = states('" + inlet + "')|float(none) %}"
-                         "{% set b = states('" + outlet + "')|float(none) %}"
-                         "{% if a is not none and b is not none %}"
-                         "{{ a }} °C   →   {{ b }} °C      ·      ΔT {{ (b-a)|round(1) }} °C"
-                         "{% else %}—{% endif %}")
-                cards.append({"type": "conditional", "conditions": [
-                    {"condition": "state", "entity": flow, "state": "on"}],
-                    "card": {"type": "custom:mushroom-template-card",
-                             "primary": "Inlet → Outlet" if english else "Entrée → Sortie",
-                             "secondary": delta, "icon": "mdi:water-pump", "color": "teal",
-                             "card_mod": {"style": STYLE}}})
+            if name not in ("Pilotage", "Fonctionnement", "Températures sur 24 h"):
+                continue
+            sections.append(section)
+            if name == "Fonctionnement":
+                for card in cards[1:]:
+                    if card["type"] == "tile":
+                        card["type"] = "custom:mushroom-entity-card"
+                        card["icon_color"] = card.pop("color", "teal")
             if name == "Températures sur 24 h":
+                section["column_span"] = 2
                 lines = cards.pop()["entities"]
                 cards[0]["heading"] = "Historique local"
                 period = ids.get("select.period")
@@ -110,9 +60,9 @@ def enhance(config, pumps, english=False):
             for card in cards:
                 if card["type"] in ("tile", "thermostat", "entities", "markdown"):
                     card["card_mod"] = {"style": STYLE}
-                if card["type"] == "conditional" and card["card"]["type"] == "markdown":
-                    if "Alarme" in card["card"]["content"] or "renouveler" in card["card"]["content"]:
-                        card["card"]["card_mod"] = {"style": STYLE + " ha-card {border-left:4px solid #ed8736;}"}
+                if name == "Températures sur 24 h":
+                    card["grid_options"] = {"columns": "full", "rows": "auto"}
+        view["sections"] = sections
 
 
 EN = {

@@ -1,4 +1,7 @@
 """Polytropic cloud integration."""
+from pathlib import Path
+from homeassistant.components import frontend
+from homeassistant.components.http import StaticPathConfig
 from datetime import timedelta
 import asyncio
 from homeassistant.core import SupportsResponse
@@ -104,6 +107,13 @@ class Coordinator(DataUpdateCoordinator):
 
 
 async def async_setup(hass, config):
+    # Only serve the bundled component, without credentials or device data.
+    url = "/polytropic-ui/scene-0.4.0.js"
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(url, str(Path(__file__).with_name("scene.js")), False)
+    ])
+    frontend.add_extra_js_url(hass, url)
+
     async def dashboard(call):
         registry = er.async_get(hass)
         pumps = []
