@@ -1,19 +1,26 @@
 # Polytropic pour Home Assistant
 
-Intégration communautaire non officielle • Polyconnect v1 • **0.2.0 alpha**
+Intégration communautaire non officielle • Polyconnect v1 • **0.3.0 alpha**
 
 Sur la version 0.1.0, détection de la PAC et création des capteurs et commandes vérifiées sous Home Assistant 2026.12.2. Les mesures en ligne et le pilotage restent à valider.
 Internet requis. Une seule clé pour toutes les PAC sélectionnées.
 
-## Nouveautés de la version 0.2.0
+## Nouveautés de la version 0.3.0
+
+- Deux variantes du tableau de bord, native et Premium. Bannière horodatée, jauges, écart de température entrée/sortie lorsque le débit est détecté, historique local sur 24 h, 7 ou 14 jours dans la variante Premium.
+- **Hivernage facultatif** dans Paramètres → Appareils et services → Polytropic Polyconnect → Configurer. Ce réglage concerne toutes les PAC de la clé. Il bloque les commandes de l’intégration et réduit la lecture groupée à une fois par heure (24 par jour hors découverte et redémarrages). Il ne coupe pas physiquement la PAC. Désactiver au printemps. Une déconnexion seule ne change pas la fréquence.
+- Alertes visuelles pour les alarmes actives et les 30 derniers jours de validité de la clé. Les deux capteurs de problème peuvent déclencher vos automatisations. Aucun message externe automatique.
+- Libellés des entités en français et en anglais. Le tableau est généré selon la langue du serveur Home Assistant, avec le français par défaut.
+
+## Fonctions de base
 
 - Tableau de bord PAC généré à partir des identifiants de votre installation.
 - Thermostat natif avec température d’entrée d’eau, consigne et modes selon le modèle. Choisir un mode sur le thermostat démarre la PAC. Le sélecteur de mode séparé permet de préparer le prochain démarrage.
 - Dernières températures et consigne mémorisées séparément, date de mesure, connexion et fraîcheur des données.
-- Quota de lecture et expiration de la clé actualisés toutes les 30 minutes et après une commande confirmée.
+- Quota de lecture et expiration de la clé actualisés toutes les 30 minutes en saison, toutes les heures en hivernage et après une commande confirmée.
 - Pilotage modifiable dans les options de l’intégration. L’option ne change pas les droits de la clé.
 
-**Mise à jour depuis la 0.1.0** — Mettre à jour dans HACS puis redémarrer Home Assistant. Conserver la configuration existante. Passer ensuite au [tableau de bord PAC](#tableau-de-bord-pac).
+**Mise à jour depuis la 0.1.0 ou 0.2.0** — Mettre à jour dans HACS puis redémarrer Home Assistant. Conserver la configuration existante. Passer ensuite au [tableau de bord PAC](#tableau-de-bord-pac).
 
 ## Installation via HACS (Marketplace)
 
@@ -40,9 +47,20 @@ Ne jamais communiquer la clé dans une issue. Protéger la configuration et les 
 
 ## Tableau de bord PAC
 
-Utiliser Home Assistant 2026.12.2 comme version de référence. Toutes les cartes sont natives. Aucun module graphique HACS, Mushroom ou card-mod nécessaire. L’historique sur 24 h utilise Recorder et History. Si vous les avez désactivés ou exclu les capteurs, le graphique sera vide.
+La version native reste sans dépendance graphique. Pour la version Premium, installer **Mushroom**, **ApexCharts Card** et **card-mod** via HACS et vérifier que les ressources sont chargées dans le navigateur. Les graphiques nécessitent Recorder et History. Pour une courbe complète sur 14 jours, conserver au moins 14 jours de données dans Recorder. Aucun historique du cloud n’est importé. Les courbes sont masquées hors ligne et en hivernage.
 
-1. Ouvrir **Outils de développement → Actions**, passer en mode YAML et exécuter ce bloc.
+La configuration n’est pas remplacée automatiquement lors de la mise à jour. Conserver une copie de votre configuration actuelle ou créer un second tableau de bord pour essayer le nouveau rendu.
+
+1. Ouvrir **Outils de développement → Actions**, passer en mode YAML et exécuter **un seul** de ces blocs.
+
+**Premium**
+
+```yaml
+action: polytropic.dashboard_premium
+data: {}
+```
+
+**Natif**
 
 ```yaml
 action: polytropic.dashboard
@@ -66,7 +84,7 @@ Les commandes sont séparées. Le sélecteur de mode ne démarre pas une PAC arr
 
 ## Limites
 
-288 lectures groupées par jour en continu, plus découverte et vérifications après commande. Quotas par défaut de 500 lectures/jour par clé, 5 écritures/minute par PAC et 150 changements/semaine par paramètre et par PAC. Éviter les automatisations répétitives. Une limitation peut temporairement bloquer toutes les commandes de la PAC. Recharger l’intégration après changement de capacités. Le graphique exploite l’historique local. L’intégration ne récupère pas encore l’historique du cloud ni le détail des alarmes.
+En saison, 288 lectures groupées par jour en continu, plus découverte et vérifications après commande. Quotas par défaut de 500 lectures/jour par clé, 5 écritures/minute par PAC et 150 changements/semaine par paramètre et par PAC. Éviter les automatisations répétitives. Une limitation peut temporairement bloquer toutes les commandes de la PAC. Recharger l’intégration après changement de capacités. Le graphique exploite l’historique local. L’intégration ne récupère pas encore l’historique du cloud ni le détail des alarmes.
 
 ## Développement
 
