@@ -42,12 +42,12 @@ Intégration communautaire non officielle utilisant **Polyconnect API v1**. Une 
 
 ### Tableau de bord PAC
 
-**0.4.0 · Scène animée** — La carte locale est chargée au redémarrage. Actualisez le navigateur puis régénérez le tableau Premium. La couleur du ciel suit la température extérieure. Le sourire de la goutte ou du nuage désigne le côté le plus chaud. La comparaison utilise l’entrée d’eau et l’air du même relevé. Le ventilateur illustre la marche déclarée, sans mesure de vitesse. Il s’arrête en hivernage, défaut, dégivrage ou sans données récentes. Les anciennes valeurs sont horodatées. La carte respecte la préférence de réduction des animations. En cas de carte introuvable, rechargez la page sans cache. Le tableau natif reste disponible.
+**0.4.1 · Scène animée facultative** — Le tableau Premium affiche les jauges par défaut. Pour activer la scène, cochez **Afficher la scène animée** ou ajoutez `animated_scene: true` sous `data` dans l’action Premium. Pour retirer la scène d’un tableau 0.4.0, régénérez-le sans cette option et remplacez sa configuration après sauvegarde. La carte locale est chargée au redémarrage. Actualisez le navigateur puis régénérez le tableau Premium. La couleur du ciel suit la température extérieure. Le sourire de la goutte ou du nuage désigne le côté le plus chaud. La comparaison utilise l’entrée d’eau et l’air du même relevé. Le ventilateur illustre la marche déclarée, sans mesure de vitesse. Il s’arrête en hivernage, défaut, dégivrage ou sans données récentes. Les anciennes valeurs sont horodatées. La carte respecte la préférence de réduction des animations. En cas de carte introuvable, rechargez la page sans cache. Le tableau natif reste disponible.
 
 | Variante | Prérequis | Affichage |
 | --- | --- | --- |
 | Native | Cartes Home Assistant | État, températures, thermostat, historique sur 24 h et quotas |
-| Premium | Mushroom, ApexCharts Card et card-mod via HACS | Scène animée, relevé horodaté, écart entrée/sortie en présence de débit et courbes sur 24 h, 7 ou 14 jours |
+| Premium | Mushroom, ApexCharts Card et card-mod via HACS | Jauges ou scène animée, relevé horodaté, écart entrée/sortie en présence de débit et courbes sur 24 h, 7 ou 14 jours |
 
 Dans **Outils de développement → Actions**, choisissez le mode YAML et exécutez un seul bloc.
 
@@ -116,12 +116,12 @@ This unofficial community integration uses **Polyconnect API v1**. You need Inte
 
 ### Dashboard
 
-**0.4.0 · Animated scene** — Restart Home Assistant, refresh the browser and regenerate the Premium dashboard. The sky follows outdoor temperature. The smiling droplet or cloud indicates which is warmer, based on inlet water and air readings from the same sample. Fan motion illustrates reported power, not measured RPM. It stops in winter mode, during faults or defrost, or when readings are stale. The scene supports reduced motion. Hard refresh if the bundled card is missing. The native dashboard is still available.
+**0.4.1 · Optional animated scene** — Premium uses gauges by default. Select **Show animated scene** or add `animated_scene: true` under `data` in the Premium action. To remove the scene from a 0.4.0 dashboard, back it up, regenerate without this option and replace its configuration. Restart Home Assistant, refresh the browser and regenerate the Premium dashboard. The sky follows outdoor temperature. The smiling droplet or cloud indicates which is warmer, based on inlet water and air readings from the same sample. Fan motion illustrates reported power, not measured RPM. It stops in winter mode, during faults or defrost, or when readings are stale. The scene supports reduced motion. Hard refresh if the bundled card is missing. The native dashboard is still available.
 
 | Layout | Requirements | Features |
 | --- | --- | --- |
 | Native | Built-in Home Assistant cards | Status, temperatures, thermostat, 24-hour history and quotas |
-| Premium | Mushroom, ApexCharts Card and card-mod from HACS | Animated scene, timestamped readings, inlet/outlet difference when water flows and 24-hour, 7-day or 14-day charts |
+| Premium | Mushroom, ApexCharts Card and card-mod from HACS | Gauges or animated scene, timestamped readings, inlet/outlet difference when water flows and 24-hour, 7-day or 14-day charts |
 
 In **Developer tools → Actions**, switch to YAML mode and run one of the following blocks.
 
