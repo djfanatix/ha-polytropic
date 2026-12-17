@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "custom_components/polytropic"))
 from dashboard import build_dashboard
-from premium import enhance, localize
+from premium import enhance, localize, present
 from readings import expiry_warning
 
 
@@ -52,3 +52,25 @@ class Premium(unittest.TestCase):
         self.ids.pop("select.period")
         enhance(self.config, [self.ids])
         self.assertEqual(json.dumps(self.config).count("custom:apexcharts-card"), 1)
+
+
+    def test_french_default_both_layouts(self):
+        self.ids.update({"sensor.apiUsed": "sensor.usage", "sensor.keyExpiresAt": "sensor.expiry"})
+        for premium in (False, True):
+            config = present(build_dashboard([self.ids]), [self.ids], premium)
+            text = json.dumps(config, ensure_ascii=False)
+            for label in ("Piscine", "Dernières valeurs connues", "Hivernage", "Entrée eau",
+                          "Dernière mesure", "Appels utilisés", "Expiration de la clé"):
+                self.assertIn(label, text)
+            for label in ("Pool", "Winter mode", "Last reading", "Last known values",
+                          "Water inlet", "Calls used", "Key expiry", "Saved readings"):
+                self.assertNotIn(label, text)
+            if premium:
+                self.assertIn("Dernier relevé", text)
+
+    def test_explicit_language_both_layouts(self):
+        for premium in (False, True):
+            for language, title in (("en", "Pool"), ("fr", "Piscine")):
+                config = present(build_dashboard([self.ids]), [self.ids], premium, language)
+                self.assertEqual(config["views"][0]["sections"][0]["cards"][0]["heading"], title)
+                self.assertIn("binary_sensor.online", json.dumps(config))
